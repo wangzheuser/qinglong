@@ -28,6 +28,7 @@ const requiredFiles = [
   '.env.example',
   'back/protos/api.proto',
   'ecosystem.config.js',
+  'tsconfig.json',
   'version.yaml',
   'shell/upgrade.cjs',
   'shell/install-bundle.cjs',
@@ -401,6 +402,24 @@ async function verifyPanel(input, output) {
     assert.match(
       await fetch(`http://127.0.0.1:${port}/`).then((r) => r.text()),
       /<html/i,
+    );
+    const typescriptScript = path.join(root, 'npm-typescript-check.ts');
+    await fs.writeFile(
+      typescriptScript,
+      'const n: number = 42; console.log(`NPM_TS_${n}`);\n',
+    );
+    const typescriptEnv = { ...env };
+    delete typescriptEnv.TS_NODE_PROJECT;
+    delete typescriptEnv.TS_NODE_COMPILER_OPTIONS;
+    const typescriptResult = await run(
+      'ts-node-transpile-only',
+      [typescriptScript],
+      { cwd: temp, env: typescriptEnv },
+    );
+    assert.equal(typescriptResult.stdout.trim(), 'NPM_TS_42');
+    await fs.unlink(typescriptScript);
+    console.log(
+      'Installed npm TypeScript runtime passed without source-tree configuration',
     );
     await stop();
     await fs.rm(path.join(temp, 'fresh'), { recursive: true, force: true });

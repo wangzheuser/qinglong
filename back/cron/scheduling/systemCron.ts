@@ -43,7 +43,9 @@ export class SystemCronAdapter {
         crontab_string += '# ';
         crontab_string += tab.schedule;
         crontab_string += ' ';
-        crontab_string += command(tab);
+        crontab_string += command(tab)
+          .replace(/\r/g, '\\r')
+          .replace(/\n/g, '\\n');
         crontab_string += '\n';
       } else {
         crontab_string += tab.schedule;
@@ -57,8 +59,13 @@ export class SystemCronAdapter {
           tab.schedule!,
         )} ID=${
           tab.id
-        } QL_TRIGGER_SOURCE=system bash "$QL_DIR/shell/system-cron.sh" ${shellQuote(
-          command(tab),
+        } QL_TRIGGER_SOURCE=system bash "$QL_DIR/shell/system-cron.sh" --command-escaped ${shellQuote(
+          // crond parses comments, newlines and percent before shell quoting.
+          // Bash printf decodes this once without spawning another process.
+          command(tab).replace(
+            /[\\\n\r#%]/g,
+            (char) => '\\' + char.charCodeAt(0).toString(8).padStart(3, '0'),
+          ),
         )}`;
         crontab_string += '\n';
       }

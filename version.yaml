@@ -1,9 +1,8 @@
-version: 2.25.0-rc.4
-changeLogLink: https://github.com/whyour/qinglong/blob/develop/docs/releases/2.25.0-rc.4.md
-publishTime: '2026-12-06 20:38:45'
+version: 2.25.0-rc.5
+changeLogLink: https://github.com/whyour/qinglong/blob/develop/docs/releases/2.25.0-rc.5.md
+publishTime: '2026-12-06 22:52:49'
 changeLog: |
-  1. 支持 Server酱 Max SendKey 路由与 Opush 通知，完善无效密钥校验。
-  2. 更新归档与相关安全依赖，校验恶意 PAX、路径、符号链接及超大归档条目。
-  3. 优化任务启动、全局并发预算、运行回执、HTTP 认证和日志读取开销。
-  4. 完善任务详情、配置和脚本编辑器的自动换行、移动端控件与未保存内容保留。
-  5. 修复带引号脚本路径、任务导航边界及 QL 客户端连接环境变量兼容性。
+  1. 修复 Alpine 系统定时任务中注释、换行和百分号导致命令不执行的问题。
+  2. 保持新旧定时命令格式的订阅识别兼容，防止停用任务的多行内容泄漏为独立规则。
+  3. 补齐 npm 包的 TypeScript 运行配置，修复默认任务执行的 TS5109 错误。
+  4. 增加真实 npm 安装执行、命令传输及订阅识别回归测试。
